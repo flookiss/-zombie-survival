@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zombie Survival</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    #game {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(#263238, #101010);
+    }
+
+    #hud {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      z-index: 10;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    #player {
+      position: absolute;
+      width: 45px;
+      height: 45px;
+      background: #4caf50;
+      border-radius: 50%;
+      left: 50%;
+      top: 70%;
+      transform: translate(-50%, -50%);
+    }
+
+    .zombie {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: #8bc34a;
+      border-radius: 50%;
+    }
+
+    #shoot {
+      position: absolute;
+      right: 25px;
+      bottom: 25px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid white;
+      background: #b71c1c;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="game">
+  <div id="hud">
+    🧟 Zombie Survival<br>
+    ❤️ HP: <span id="hp">100</span><br>
+    💀 Kills: <span id="kills">0</span>
+  </div>
+
+  <div id="player"></div>
+
+  <button id="shoot">🔫 FIRE</button>
+</div>
+
+<script>
+  let hp = 100;
+  let kills = 0;
+
+  const game = document.getElementById("game");
+  const shoot = document.getElementById("shoot");
+
+  function spawnZombie() {
+    const zombie = document.createElement("div");
+    zombie.className = "zombie";
+
+    zombie.style.left = Math.random() * 90 + "%";
+    zombie.style.top = Math.random() * 60 + 20 + "%";
+
+    game.appendChild(zombie);
+
+    zombie.addEventListener("click", () => {
+      zombie.remove();
+      kills++;
+      document.getElementById("kills").textContent = kills;
+    });
+  }
+
+  shoot.addEventListener("click", () => {
+    const zombies = document.querySelectorAll(".zombie");
+
+    if (zombies.length > 0) {
+      zombies[0].remove();
+      kills++;
+      document.getElementById("kills").textContent = kills;
+    }
+  });
+
+  setInterval(spawnZombie, 1200);
+</script>
+
+</body>
+</html>
