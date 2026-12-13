@@ -1,124 +1,1060 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zombie Survival</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zombie Survival</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      touch-action: manipulation;
-    }
+<style>
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
 
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #111;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #080b0d;
+  font-family: Arial, sans-serif;
+  color: white;
+}
 
-    #game {
-      width: 100vw;
-      height: 100vh;
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(#263238, #101010);
-    }
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, #26352d 0%, #142019 45%, #080b0d 100%);
+}
 
-    #hud {
-      position: absolute;
-      top: 15px;
-      left: 15px;
-      z-index: 10;
-      font-size: 20px;
-      font-weight: bold;
-    }
+/* АРЕНА */
 
-    #player {
-      position: absolute;
-      width: 45px;
-      height: 45px;
-      background: #4caf50;
-      border-radius: 50%;
-      left: 50%;
-      top: 70%;
-      transform: translate(-50%, -50%);
-    }
+#arena {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 45px 45px;
+}
 
-    .zombie {
-      position: absolute;
-      width: 40px;
-      height: 40px;
-      background: #8bc34a;
-      border-radius: 50%;
-    }
+/* HUD */
 
-    #shoot {
-      position: absolute;
-      right: 25px;
-      bottom: 25px;
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      border: 3px solid white;
-      background: #b71c1c;
-      color: white;
-      font-size: 18px;
-      font-weight: bold;
-    }
-  </style>
+#hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.panel {
+  background: rgba(8, 12, 14, .82);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  padding: 10px 13px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 5px 20px rgba(0,0,0,.3);
+}
+
+.stat {
+  margin: 3px 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#healthBox {
+  width: 150px;
+}
+
+#healthBar {
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: #351616;
+  overflow: hidden;
+}
+
+#healthFill {
+  height: 100%;
+  width: 100%;
+  background: #4ade80;
+  transition: width .2s;
+}
+
+#wave {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+/* ИГРОК */
+
+#player {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  left: 50%;
+  top: 62%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+}
+
+.player-body {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #4f8cff;
+  border: 4px solid #bcd4ff;
+  box-shadow:
+    0 0 20px rgba(79,140,255,.6),
+    inset 0 0 12px rgba(0,0,0,.3);
+}
+
+.gun {
+  position: absolute;
+  width: 30px;
+  height: 9px;
+  right: -19px;
+  top: 20px;
+  border-radius: 4px;
+  background: #cbd5e1;
+  border: 2px solid #111827;
+  transform-origin: left center;
+}
+
+/* ЗОМБИ */
+
+.zombie {
+  position: absolute;
+  width: 43px;
+  height: 43px;
+  z-index: 15;
+  border-radius: 50%;
+  background: #6b8e23;
+  border: 3px solid #b7d66a;
+  box-shadow: 0 0 14px rgba(126, 180, 55, .3);
+}
+
+.zombie::before,
+.zombie::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #111;
+}
+
+.zombie::before {
+  left: 9px;
+}
+
+.zombie::after {
+  right: 9px;
+}
+
+.zombie.hit {
+  animation: hit .12s;
+}
+
+@keyframes hit {
+  50% {
+    filter: brightness(2);
+    transform: scale(1.15);
+  }
+}
+
+.damage {
+  position: absolute;
+  color: #ff5d5d;
+  font-weight: 900;
+  font-size: 18px;
+  pointer-events: none;
+  z-index: 100;
+  animation: floatDamage .5s forwards;
+}
+
+@keyframes floatDamage {
+  to {
+    transform: translateY(-35px);
+    opacity: 0;
+  }
+}
+
+/* ПУЛЯ */
+
+.bullet {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px #fff;
+  z-index: 30;
+}
+
+/* ПРИЦЕЛ */
+
+#crosshair {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 40;
+  transform: translate(-50%, -50%);
+  opacity: .8;
+}
+
+#crosshair::before,
+#crosshair::after {
+  content: "";
+  position: absolute;
+  background: white;
+}
+
+#crosshair::before {
+  width: 2px;
+  height: 34px;
+  left: 16px;
+  top: 0;
+}
+
+#crosshair::after {
+  width: 34px;
+  height: 2px;
+  left: 0;
+  top: 16px;
+}
+
+/* КНОПКИ */
+
+#controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 0 20px;
+}
+
+#joystick {
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  border: 2px solid rgba(255,255,255,.18);
+  position: relative;
+}
+
+#stick {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  left: 28px;
+  top: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.3);
+}
+
+#fire {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 3px solid #ff7777;
+  background: rgba(180,25,25,.8);
+  color: white;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 0 25px rgba(255,40,40,.25);
+}
+
+#fire:active {
+  transform: scale(.94);
+}
+
+/* ЭКРАНЫ */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.72);
+  backdrop-filter: blur(8px);
+}
+
+.card {
+  width: min(90%, 380px);
+  padding: 28px;
+  text-align: center;
+  border-radius: 22px;
+  background: rgba(15,20,22,.95);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 20px 70px rgba(0,0,0,.6);
+}
+
+.card h1 {
+  margin: 0 0 10px;
+  font-size: 32px;
+}
+
+.card p {
+  color: #aab4b8;
+}
+
+.mainButton {
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  border: 0;
+  border-radius: 13px;
+  background: #4f8cff;
+  color: white;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+#shop {
+  display: none;
+}
+
+.upgrade {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: #20282b;
+}
+
+.upgrade button {
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: #4f8cff;
+  color: white;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none !important;
+}
+</style>
 </head>
 
 <body>
 
 <div id="game">
+
+  <div id="arena"></div>
+
   <div id="hud">
-    🧟 Zombie Survival<br>
-    ❤️ HP: <span id="hp">100</span><br>
-    💀 Kills: <span id="kills">0</span>
+    <div class="panel" id="healthBox">
+      <div class="stat">❤️ HP: <span id="hp">100</span></div>
+      <div id="healthBar">
+        <div id="healthFill"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="wave">🌊 Волна 1</div>
+      <div class="stat">💀 <span id="kills">0</span></div>
+      <div class="stat">🪙 <span id="coins">0</span></div>
+    </div>
   </div>
 
-  <div id="player"></div>
+  <div id="player">
+    <div class="player-body"></div>
+    <div class="gun"></div>
+  </div>
 
-  <button id="shoot">🔫 FIRE</button>
+  <div id="crosshair"></div>
+
+  <div id="controls">
+    <div id="joystick">
+      <div id="stick"></div>
+    </div>
+
+    <button id="fire">🔫<br>FIRE</button>
+  </div>
+
+  <!-- СТАРТОВЫЙ ЭКРАН -->
+
+  <div class="overlay" id="startScreen">
+    <div class="card">
+      <h1>🧟 ZOMBIE<br>SURVIVAL</h1>
+      <p>Выживи как можно дольше.</p>
+      <button class="mainButton" id="startButton">НАЧАТЬ ИГРУ</button>
+    </div>
+  </div>
+
+  <!-- МАГАЗИН -->
+
+  <div class="overlay" id="shop">
+    <div class="card">
+      <h1>🛒 АПГРЕЙДЫ</h1>
+      <p>Монеты: 🪙 <span id="shopCoins">0</span></p>
+
+      <div class="upgrade">
+        <span>🔫 Урон<br>Ур. <span id="damageLevel">1</span></span>
+        <button id="damageBuy">🪙 20</button>
+      </div>
+
+      <div class="upgrade">
+        <span>❤️ Макс. HP<br>Ур. <span id="hpLevel">1</span></span>
+        <button id="hpBuy">🪙 30</button>
+      </div>
+
+      <button class="mainButton" id="continueButton">
+        ПРОДОЛЖИТЬ
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+
+  <div class="overlay hidden" id="gameOver">
+    <div class="card">
+      <h1>💀 ТЫ УМЕР</h1>
+      <p>Волна: <b id="finalWave">1</b></p>
+      <p>Убийств: <b id="finalKills">0</b></p>
+      <p>Монет: 🪙 <b id="finalCoins">0</b></p>
+      <button class="mainButton" id="restartButton">
+        ИГРАТЬ СНОВА
+      </button>
+    </div>
+  </div>
+
 </div>
 
 <script>
-  let hp = 100;
-  let kills = 0;
+/* =========================
+   СОСТОЯНИЕ ИГРЫ
+========================= */
 
-  const game = document.getElementById("game");
-  const shoot = document.getElementById("shoot");
+let gameRunning = false;
 
-  function spawnZombie() {
-    const zombie = document.createElement("div");
-    zombie.className = "zombie";
+let hp = 100;
+let maxHp = 100;
 
-    zombie.style.left = Math.random() * 90 + "%";
-    zombie.style.top = Math.random() * 60 + 20 + "%";
+let wave = 1;
+let kills = 0;
+let coins = 0;
 
-    game.appendChild(zombie);
+let damage = 35;
 
-    zombie.addEventListener("click", () => {
-      zombie.remove();
-      kills++;
-      document.getElementById("kills").textContent = kills;
-    });
+let damageLevel = 1;
+let hpLevel = 1;
+
+let zombies = [];
+let bullets = [];
+
+let waveKills = 0;
+let zombiesInWave = 5;
+
+let lastTime = 0;
+let shootCooldown = 0;
+
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const playerBody = document.querySelector(".player-body");
+const gun = document.querySelector(".gun");
+
+const hpText = document.getElementById("hp");
+const hpFill = document.getElementById("healthFill");
+
+const waveText = document.getElementById("wave");
+const killsText = document.getElementById("kills");
+const coinsText = document.getElementById("coins");
+
+const crosshair = document.getElementById("crosshair");
+
+const startScreen = document.getElementById("startScreen");
+const gameOver = document.getElementById("gameOver");
+const shop = document.getElementById("shop");
+
+
+/* =========================
+   ПОЗИЦИЯ ИГРОКА
+========================= */
+
+let playerX = innerWidth / 2;
+let playerY = innerHeight * .62;
+
+function updatePlayer() {
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
+}
+
+
+/* =========================
+   JOYSTICK
+========================= */
+
+const joystick = document.getElementById("joystick");
+const stick = document.getElementById("stick");
+
+let joystickActive = false;
+let moveX = 0;
+let moveY = 0;
+
+joystick.addEventListener("touchstart", e => {
+  joystickActive = true;
+  e.preventDefault();
+});
+
+joystick.addEventListener("touchmove", e => {
+  if (!joystickActive) return;
+
+  const rect = joystick.getBoundingClientRect();
+  const touch = e.touches[0];
+
+  let dx = touch.clientX - (rect.left + rect.width / 2);
+  let dy = touch.clientY - (rect.top + rect.height / 2);
+
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  const maxDistance = 35;
+
+  if (distance > maxDistance) {
+    dx = dx / distance * maxDistance;
+    dy = dy / distance * maxDistance;
   }
 
-  shoot.addEventListener("click", () => {
-    const zombies = document.querySelectorAll(".zombie");
+  stick.style.transform =
+    `translate(${dx}px, ${dy}px)`;
 
-    if (zombies.length > 0) {
-      zombies[0].remove();
-      kills++;
-      document.getElementById("kills").textContent = kills;
+  moveX = dx / maxDistance;
+  moveY = dy / maxDistance;
+});
+
+joystick.addEventListener("touchend", () => {
+  joystickActive = false;
+  moveX = 0;
+  moveY = 0;
+  stick.style.transform = "translate(0,0)";
+});
+
+
+/* =========================
+   ЗОМБИ
+========================= */
+
+function spawnZombie() {
+
+  if (!gameRunning) return;
+
+  const zombie = document.createElement("div");
+
+  zombie.className = "zombie";
+
+  let side = Math.floor(Math.random() * 4);
+
+  let x;
+  let y;
+
+  if (side === 0) {
+    x = -50;
+    y = Math.random() * innerHeight;
+  }
+
+  if (side === 1) {
+    x = innerWidth + 50;
+    y = Math.random() * innerHeight;
+  }
+
+  if (side === 2) {
+    x = Math.random() * innerWidth;
+    y = -50;
+  }
+
+  if (side === 3) {
+    x = Math.random() * innerWidth;
+    y = innerHeight + 50;
+  }
+
+  zombie.style.left = x + "px";
+  zombie.style.top = y + "px";
+
+  game.appendChild(zombie);
+
+  zombies.push({
+    el: zombie,
+    x,
+    y,
+    hp: 100 + wave * 15,
+    speed: 35 + wave * 3
+  });
+}
+
+
+/* =========================
+   УРОН ИГРОКУ
+========================= */
+
+function damagePlayer(amount) {
+
+  if (!gameRunning) return;
+
+  hp -= amount;
+
+  if (hp < 0) hp = 0;
+
+  updateHUD();
+
+  playerBody.style.filter = "brightness(2)";
+
+  setTimeout(() => {
+    playerBody.style.filter = "";
+  }, 100);
+
+  if (hp <= 0) {
+    endGame();
+  }
+}
+
+
+/* =========================
+   УБИЙСТВО ЗОМБИ
+========================= */
+
+function killZombie(index) {
+
+  const z = zombies[index];
+
+  if (!z) return;
+
+  z.el.remove();
+
+  zombies.splice(index, 1);
+
+  kills++;
+  coins += 10;
+
+  waveKills++;
+
+  updateHUD();
+
+  if (waveKills >= zombiesInWave && zombies.length === 0) {
+    nextWave();
+  }
+}
+
+
+/* =========================
+   СТРЕЛЬБА
+========================= */
+
+function shoot() {
+
+  if (!gameRunning) return;
+
+  if (shootCooldown > 0) return;
+
+  shootCooldown = 0.18;
+
+  let nearest = null;
+  let nearestDistance = Infinity;
+
+  for (const z of zombies) {
+
+    const dx = z.x - playerX;
+    const dy = z.y - playerY;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearest = z;
     }
+  }
+
+  if (!nearest) return;
+
+  /* направление оружия */
+
+  const angle = Math.atan2(
+    nearest.y - playerY,
+    nearest.x - playerX
+  );
+
+  gun.style.transform =
+    `rotate(${angle}rad)`;
+
+  /* пуля */
+
+  const bullet = document.createElement("div");
+
+  bullet.className = "bullet";
+
+  bullet.style.left = playerX + "px";
+  bullet.style.top = playerY + "px";
+
+  game.appendChild(bullet);
+
+  bullets.push({
+    el: bullet,
+    x: playerX,
+    y: playerY,
+    target: nearest,
+    speed: 700
+  });
+}
+
+document.getElementById("fire")
+  .addEventListener("touchstart", e => {
+    e.preventDefault();
+    shoot();
   });
 
-  setInterval(spawnZombie, 1200);
+
+/* =========================
+   ВОЛНЫ
+========================= */
+
+function nextWave() {
+
+  wave++;
+
+  waveKills = 0;
+
+  zombiesInWave =
+    4 + wave * 2;
+
+  hp = Math.min(
+    maxHp,
+    hp + Math.floor(maxHp * .25)
+  );
+
+  updateHUD();
+
+  openShop();
+}
+
+
+function openShop() {
+
+  gameRunning = false;
+
+  shop.classList.remove("hidden");
+  shop.style.display = "flex";
+
+  document.getElementById("shopCoins")
+    .textContent = coins;
+
+  document.getElementById("damageLevel")
+    .textContent = damageLevel;
+
+  document.getElementById("hpLevel")
+    .textContent = hpLevel;
+}
+
+
+/* =========================
+   АПГРЕЙДЫ
+========================= */
+
+document.getElementById("damageBuy")
+  .addEventListener("click", () => {
+
+    if (coins < 20) return;
+
+    coins -= 20;
+
+    damage += 15;
+
+    damageLevel++;
+
+    updateHUD();
+
+    document.getElementById("shopCoins")
+      .textContent = coins;
+
+    document.getElementById("damageLevel")
+      .textContent = damageLevel;
+});
+
+
+document.getElementById("hpBuy")
+  .addEventListener("click", () => {
+
+    if (coins < 30) return;
+
+    coins -= 30;
+
+    maxHp += 25;
+    hp = maxHp;
+
+    hpLevel++;
+
+    updateHUD();
+
+    document.getElementById("shopCoins")
+      .textContent = coins;
+
+    document.getElementById("hpLevel")
+      .textContent = hpLevel;
+});
+
+
+document.getElementById("continueButton")
+  .addEventListener("click", () => {
+
+    shop.style.display = "none";
+
+    gameRunning = true;
+
+    spawnWave();
+});
+
+
+/* =========================
+   СПАВН ВОЛНЫ
+========================= */
+
+function spawnWave() {
+
+  for (let i = 0; i < zombiesInWave; i++) {
+
+    setTimeout(() => {
+      if (gameRunning) {
+        spawnZombie();
+      }
+    }, i * 500);
+  }
+}
+
+
+/* =========================
+   HUD
+========================= */
+
+function updateHUD() {
+
+  hpText.textContent =
+    Math.ceil(hp);
+
+  killsText.textContent =
+    kills;
+
+  coinsText.textContent =
+    coins;
+
+  waveText.textContent =
+    "🌊 Волна " + wave;
+
+  hpFill.style.width =
+    (hp / maxHp * 100) + "%";
+}
+
+
+/* =========================
+   GAME OVER
+========================= */
+
+function endGame() {
+
+  gameRunning = false;
+
+  document.getElementById("finalWave")
+    .textContent = wave;
+
+  document.getElementById("finalKills")
+    .textContent = kills;
+
+  document.getElementById("finalCoins")
+    .textContent = coins;
+
+  gameOver.classList.remove("hidden");
+}
+
+
+/* =========================
+   RESTART
+========================= */
+
+document.getElementById("restartButton")
+  .addEventListener("click", () => {
+
+    location.reload();
+
+  });
+
+
+/* =========================
+   START
+========================= */
+
+document.getElementById("startButton")
+  .addEventListener("click", () => {
+
+    startScreen.classList.add("hidden");
+
+    gameRunning = true;
+
+    updatePlayer();
+    updateHUD();
+
+    spawnWave();
+});
+
+
+/* =========================
+   ИГРОВОЙ ЦИКЛ
+========================= */
+
+function gameLoop(time) {
+
+  const delta =
+    Math.min((time - lastTime) / 1000, .05);
+
+  lastTime = time;
+
+  if (gameRunning) {
+
+    /* движение игрока */
+
+    playerX += moveX * 180 * delta;
+    playerY += moveY * 180 * delta;
+
+    playerX = Math.max(25,
+      Math.min(innerWidth - 25, playerX));
+
+    playerY = Math.max(70,
+      Math.min(innerHeight - 130, playerY));
+
+    updatePlayer();
+
+
+    /* кулдаун */
+
+    if (shootCooldown > 0) {
+      shootCooldown -= delta;
+    }
+
+
+    /* зомби */
+
+    for (let i = zombies.length - 1; i >= 0; i--) {
+
+      const z = zombies[i];
+
+      const dx = playerX - z.x;
+      const dy = playerY - z.y;
+
+      const distance =
+        Math.sqrt(dx * dx + dy * dy);
+
+      if (distance > 50) {
+
+        z.x += dx / distance *
+          z.speed * delta;
+
+        z.y += dy / distance *
+          z.speed * delta;
+
+        z.el.style.left =
+          z.x + "px";
+
+        z.el.style.top =
+          z.y + "px";
+
+      } else {
+
+        damagePlayer(
+          12 * delta
+        );
+
+      }
+    }
+
+
+    /* пули */
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+
+      const b = bullets[i];
+
+      if (!b.target ||
+          !zombies.includes(b.target)) {
+
+        b.el.remove();
+        bullets.splice(i, 1);
+        continue;
+      }
+
+      const dx =
+        b.target.x - b.x;
+
+      const dy =
+        b.target.y - b.y;
+
+      const distance =
+        Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < 25) {
+
+        b.target.hp -= damage;
+
+        b.target.el.classList.add("hit");
+
+        setTimeout(() => {
+          if (b.target.el) {
+            b.target.el.classList.remove("hit");
+          }
+        }, 100);
+
+        b.el.remove();
+
+        bullets.splice(i, 1);
+
+        if (b.target.hp <= 0) {
+
+          const index =
+            zombies.indexOf(b.target);
+
+          if (index !== -1) {
+            killZombie(index);
+          }
+        }
+
+      } else {
+
+        b.x += dx / distance *
+          b.speed * delta;
+
+        b.y += dy / distance *
+          b.speed * delta;
+
+        b.el.style.left =
+          b.x + "px";
+
+        b.el.style.top =
+          b.y + "px";
+      }
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
+
+updatePlayer();
 </script>
 
 </body>
